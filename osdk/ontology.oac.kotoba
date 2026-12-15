@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-m365-ingest
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.m365ingestactorgate.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-m365-ingest")
+  (:iri-base "https://itonami.cloud/ns/m365-ingest-actor-gate#")
+
+  (class :m365-ingest-actor-gate/ActorDescriptor
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/didWebIdentifier :m365-ingest-actor-gate/didWebResolvable :m365-ingest-actor-gate/manifestUri :m365-ingest-actor-gate/declaredPipelineStages :m365-ingest-actor-gate/requiresAttestation :m365-ingest-actor-gate/lastManifestSync])
+    (:invariant "No effect shall be emitted unless every required attestation claim in the actor descriptor is verified and unexpired.")
+    (:meaning "Safety boundary"))
+
+  (class :m365-ingest-actor-gate/AttestationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/gateVerdict :m365-ingest-actor-gate/requiredClaimsFulfilled :m365-ingest-actor-gate/missingClaims :m365-ingest-actor-gate/evaluationTimestamp :m365-ingest-actor-gate/sourceActorId])
+    (:invariant "The ingest cursor must not advance until the sink has acknowledged the exact count of records it wrote; cursor advancement and effect emissi")
+    (:meaning "Data integrity constraint"))
+
+  (class :m365-ingest-actor-gate/GraphDeltaRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/graphChangeKey :m365-ingest-actor-gate/resourceType :m365-ingest-actor-gate/changeDirection :m365-ingest-actor-gate/ingestedAt :m365-ingest-actor-gate/rawPayloadSizeBytes])
+    (:invariant "The actor descriptor declares capabilities and identity but never executes effects; execution authority resides solely in the executor which")
+    (:meaning "Architectural separation"))
+
+  (class :m365-ingest-actor-gate/EffectSequence
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/effectCount :m365-ingest-actor-gate/allEffectsGated :m365-ingest-actor-gate/sequenceProducedAt :m365-ingest-actor-gate/sinkAcknowledgedCount :m365-ingest-actor-gate/cursorAdvanced])
+    (:invariant "There must be no code path from any object in this ontology to OAuth token acquisition, HTTP transmission, or credential storage; the reposi")
+    (:meaning "Security invariant"))
+
+  (class :m365-ingest-actor-gate/IngestCursor
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/currentDeltaLink :m365-ingest-actor-gate/lastAdvancedAt :m365-ingest-actor-gate/recordsProcessed :m365-ingest-actor-gate/sinkConfirmedRecords :m365-ingest-actor-gate/cursorStale])
+    (:invariant "The did:web:m365-ingest.etzhayyim.com identifier is a claim only and must not be treated as DNS-resolvable within this ontology's scope.")
+    (:meaning "Identity boundary"))
+
+  (class :m365-ingest-actor-gate/IdentityClaim
+    (:extends [:kotoba/Resource])
+    (:implements [:m365-ingest-actor-gate/DomainGovernedArtifact])
+    (:primary-key :m365-ingest-actor-gate/entityId)
+    (:required [:m365-ingest-actor-gate/entityId :m365-ingest-actor-gate/claimType :m365-ingest-actor-gate/claimValue :m365-ingest-actor-gate/isVerified :m365-ingest-actor-gate/issuedAt :m365-ingest-actor-gate/expiresAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single attestation claim from the identity-claims.edn specification, used by the gate to determine whether effects should be permitted."))
+
+  (relation :m365-ingest-actor-gate/actorDescriptorRequiresGate
+    (:from :m365-ingest-actor-gate/ActorDescriptor)
+    (:to :m365-ingest-actor-gate/AttestationGate)
+    (:foreign-key :m365-ingest-actor-gate/entityId))
+
+  (relation :m365-ingest-actor-gate/graphDeltaProducesEffect
+    (:from :m365-ingest-actor-gate/GraphDeltaRecord)
+    (:to :m365-ingest-actor-gate/EffectSequence)
+    (:foreign-key :m365-ingest-actor-gate/entityId))
+
+  (relation :m365-ingest-actor-gate/effectSequenceAdvancesCursor
+    (:from :m365-ingest-actor-gate/EffectSequence)
+    (:to :m365-ingest-actor-gate/IngestCursor)
+    (:foreign-key :m365-ingest-actor-gate/entityId))
+
+  (relation :m365-ingest-actor-gate/identityClaimSatisfiesGate
+    (:from :m365-ingest-actor-gate/IdentityClaim)
+    (:to :m365-ingest-actor-gate/AttestationGate)
+    (:foreign-key :m365-ingest-actor-gate/entityId))
+
+  (relation :m365-ingest-actor-gate/actorDescriptorDeclaresClaims
+    (:from :m365-ingest-actor-gate/ActorDescriptor)
+    (:to :m365-ingest-actor-gate/IdentityClaim)
+    (:foreign-key :m365-ingest-actor-gate/entityId))
+
+  (action :m365-ingest-actor-gate/evaluate-attestation-gate
+    (:target :m365-ingest-actor-gate/AttestationGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor."))
+
+  (action :m365-ingest-actor-gate/translate-graph-delta
+    (:target :m365-ingest-actor-gate/GraphDeltaRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing."))
+
+  (action :m365-ingest-actor-gate/emit-effect-sequence
+    (:target :m365-ingest-actor-gate/EffectSequence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces an ordered sequence of effects from translated Graph delta records, gated through attestation checks."))
+
+  (action :m365-ingest-actor-gate/advance-ingest-cursor
+    (:target :m365-ingest-actor-gate/IngestCursor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records."))
+
+  (action :m365-ingest-actor-gate/verify-identity-claim
+    (:target :m365-ingest-actor-gate/IdentityClaim)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Cryptographically verifies a single identity claim from the identity-claims.edn specification."))
+
+)
