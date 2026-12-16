@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EffectSequence } from './EffectSequence.js';
+import type { IngestCursor } from './IngestCursor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,52 @@ import type {
 
 export namespace GraphDeltaRecord {
   export type PropertyKeys =
-    | 'changeDirection'
+    | 'canonicalTargetId'
+    | 'changeType'
     | 'createdAt'
+    | 'deltaToken'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphChangeKey'
-    | 'ingestedAt'
-    | 'rawPayloadSizeBytes'
+    | 'hasPendingEffect'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'resourceType'
+    | 'translatedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceRecords: EffectSequence.ObjectSet;
+    readonly effectSequences: EffectSequence.ObjectSet;
+    readonly trackingCursor: $SingleLinkAccessor<IngestCursor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChangeDirection'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly changeDirection: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChangeType'
+     */
+    readonly changeType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeltaToken'
+     */
+    readonly deltaToken: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +91,33 @@ export namespace GraphDeltaRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GraphChangeKey'
+     *   display name: 'HasPendingEffect'
      */
-    readonly graphChangeKey: $PropType['string'] | undefined;
+    readonly hasPendingEffect: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RawPayloadSizeBytes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rawPayloadSizeBytes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ResourceType'
      */
     readonly resourceType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TranslatedAt'
+     */
+    readonly translatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface GraphDeltaRecord extends $ObjectTypeDefinition {
     strictProps: GraphDeltaRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GraphDeltaRecord';
-    description: 'A canonical record translated from a Microsoft Graph delta response, representing a single change event in the mailbox data source.';
+    description: 'A canonical record translated from a Microsoft Graph delta response into a structured ontology object.';
     displayName: 'Graph Delta Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface GraphDeltaRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceRecords: $ObjectMetadata.Link<EffectSequence, true>;
+      effectSequences: $ObjectMetadata.Link<EffectSequence, true>;
+      trackingCursor: $ObjectMetadata.Link<IngestCursor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,27 @@ export interface GraphDeltaRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChangeDirection'
+       *   display name: 'CanonicalTargetId'
        */
-      changeDirection: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChangeType'
+       */
+      changeType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeltaToken'
+       */
+      deltaToken: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +233,33 @@ export interface GraphDeltaRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphChangeKey'
+       *   display name: 'HasPendingEffect'
        */
-      graphChangeKey: $PropertyDef<'string', 'nullable', 'single'>;
+      hasPendingEffect: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RawPayloadSizeBytes'
+       *   display name: 'RepositoryAnchorId'
        */
-      rawPayloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ResourceType'
        */
       resourceType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TranslatedAt'
+       */
+      translatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

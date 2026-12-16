@@ -11,14 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyIdentityClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    claimType: {
-      displayName: 'ClaimType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    claimIssuer: {
+      displayName: 'ClaimIssuer';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    claimValue: {
-      displayName: 'ClaimValue';
+    claimSubject: {
+      displayName: 'ClaimSubject';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    claimType: {
+      displayName: 'ClaimType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,12 +59,6 @@ export namespace verifyIdentityClaim {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -65,11 +71,17 @@ export namespace verifyIdentityClaim {
       nullable: true;
       type: 'timestamp';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,15 +95,25 @@ export namespace verifyIdentityClaim {
       nullable: false;
       type: 'string';
     };
+    verified: {
+      displayName: 'Verified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Cryptographically verifies a single identity claim from the identity-claims.edn specification.
+   * Cryptographically verifies an identity claim and updates its verified status.
    */
   export interface Params {
-    readonly claimType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly claimValue: ActionParam.PrimitiveType<'string'>;
+    readonly claimIssuer: ActionParam.PrimitiveType<'string'>;
+
+    readonly claimSubject: ActionParam.PrimitiveType<'string'>;
+
+    readonly claimType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +123,25 @@ export namespace verifyIdentityClaim {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verified?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Cryptographically verifies a single identity claim from the identity-claims.edn specification.
+     * Cryptographically verifies an identity claim and updates its verified status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyIdentityClaim.Params,
@@ -132,29 +156,32 @@ export namespace verifyIdentityClaim {
 }
 
 /**
- * Cryptographically verifies a single identity claim from the identity-claims.edn specification.
+ * Cryptographically verifies an identity claim and updates its verified status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} claimIssuer
+ * @param {ActionParam.PrimitiveType<"string">} claimSubject
  * @param {ActionParam.PrimitiveType<"string">} claimType
- * @param {ActionParam.PrimitiveType<"string">} claimValue
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [verified]
  */
 export interface verifyIdentityClaim extends ActionDefinition<verifyIdentityClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyIdentityClaim';
-    description: 'Cryptographically verifies a single identity claim from the identity-claims.edn specification.';
+    description: 'Cryptographically verifies an identity claim and updates its verified status.';
     displayName: 'Verify Identity Claim';
     modifiedEntities: {
       IdentityClaim: {

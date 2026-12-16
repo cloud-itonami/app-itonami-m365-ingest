@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/m365-ingest-actor-gate-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/m365-ingest-actor-governance-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-m365-ingest-v1';
 /**

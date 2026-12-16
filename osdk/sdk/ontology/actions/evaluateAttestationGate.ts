@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateAttestationGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    allAttestationsSatisfied: {
+      displayName: 'AllAttestationsSatisfied';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,20 +41,14 @@ export namespace evaluateAttestationGate {
       nullable: false;
       type: 'string';
     };
-    evaluationTimestamp: {
-      displayName: 'EvaluationTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    gateVerdict: {
-      displayName: 'GateVerdict';
+    gateMode: {
+      displayName: 'GateMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,20 +59,20 @@ export namespace evaluateAttestationGate {
       nullable: false;
       type: 'string';
     };
-    missingClaims: {
-      displayName: 'MissingClaims';
+    lastEvaluatedAt: {
+      displayName: 'LastEvaluatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    requiredClaimsFulfilled: {
-      displayName: 'RequiredClaimsFulfilled';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    sourceActorId: {
-      displayName: 'SourceActorId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +92,30 @@ export namespace evaluateAttestationGate {
   };
 
   /**
-   * Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.
+   * Evaluates whether all required identity claims satisfy the deny-by-default gate policy.
    */
   export interface Params {
+    readonly allAttestationsSatisfied: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly evaluationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateVerdict: ActionParam.PrimitiveType<'string'>;
+    readonly gateMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly missingClaims: ActionParam.PrimitiveType<'string'>;
+    readonly lastEvaluatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly requiredClaimsFulfilled: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceActorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace evaluateAttestationGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.
+     * Evaluates whether all required identity claims satisfy the deny-by-default gate policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateAttestationGate.Params,
@@ -132,29 +140,30 @@ export namespace evaluateAttestationGate {
 }
 
 /**
- * Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.
+ * Evaluates whether all required identity claims satisfy the deny-by-default gate policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} allAttestationsSatisfied
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [evaluationTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateVerdict
+ * @param {ActionParam.PrimitiveType<"string">} gateMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} missingClaims
- * @param {ActionParam.PrimitiveType<"boolean">} requiredClaimsFulfilled
- * @param {ActionParam.PrimitiveType<"string">} [sourceActorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastEvaluatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateAttestationGate extends ActionDefinition<evaluateAttestationGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateAttestationGate';
-    description: 'Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.';
+    description: 'Evaluates whether all required identity claims satisfy the deny-by-default gate policy.';
     displayName: 'Evaluate Attestation Gate';
     modifiedEntities: {
       AttestationGate: {

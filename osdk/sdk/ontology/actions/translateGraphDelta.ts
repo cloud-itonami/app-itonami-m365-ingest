@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace translateGraphDelta {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    changeDirection: {
-      displayName: 'ChangeDirection';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    changeType: {
+      displayName: 'ChangeType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -22,6 +28,12 @@ export namespace translateGraphDelta {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deltaToken: {
+      displayName: 'DeltaToken';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,29 +59,35 @@ export namespace translateGraphDelta {
       nullable: false;
       type: 'string';
     };
-    graphChangeKey: {
-      displayName: 'GraphChangeKey';
+    hasPendingEffect: {
+      displayName: 'HasPendingEffect';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    ingestedAt: {
-      displayName: 'IngestedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    rawPayloadSizeBytes: {
-      displayName: 'RawPayloadSizeBytes';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     resourceType: {
       displayName: 'ResourceType';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    translatedAt: {
+      displayName: 'TranslatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,16 @@ export namespace translateGraphDelta {
   };
 
   /**
-   * Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.
+   * Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.
    */
   export interface Params {
-    readonly changeDirection: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly changeType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deltaToken: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +123,15 @@ export namespace translateGraphDelta {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphChangeKey: ActionParam.PrimitiveType<'string'>;
+    readonly hasPendingEffect?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly rawPayloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly resourceType: ActionParam.PrimitiveType<'string'>;
+
+    readonly translatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace translateGraphDelta {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.
+     * Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: translateGraphDelta.Params,
@@ -132,29 +156,32 @@ export namespace translateGraphDelta {
 }
 
 /**
- * Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.
+ * Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} changeDirection
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} changeType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} deltaToken
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} graphChangeKey
- * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [rawPayloadSizeBytes]
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasPendingEffect]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} resourceType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [translatedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface translateGraphDelta extends ActionDefinition<translateGraphDelta.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'translateGraphDelta';
-    description: 'Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.';
+    description: 'Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.';
     displayName: 'Translate Graph Delta';
     modifiedEntities: {
       GraphDeltaRecord: {

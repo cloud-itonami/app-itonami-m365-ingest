@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceIngestCursor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    currentDeltaLink: {
-      displayName: 'CurrentDeltaLink';
+    cursorPosition: {
+      displayName: 'CursorPosition';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    cursorStale: {
-      displayName: 'CursorStale';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,22 +53,34 @@ export namespace advanceIngestCursor {
       nullable: false;
       type: 'string';
     };
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     lastAdvancedAt: {
       displayName: 'LastAdvancedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    recordsProcessed: {
-      displayName: 'RecordsProcessed';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    sinkConfirmedRecords: {
-      displayName: 'SinkConfirmedRecords';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalRecordsProcessed: {
+      displayName: 'TotalRecordsProcessed';
+      multiplicity: false;
+      nullable: false;
       type: 'integer';
     };
     updatedAt: {
@@ -86,14 +98,14 @@ export namespace advanceIngestCursor {
   };
 
   /**
-   * Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.
+   * Advances the ingest cursor to the next position after successfully processing mailbox delta records.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currentDeltaLink: ActionParam.PrimitiveType<'string'>;
-
-    readonly cursorStale?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly cursorPosition: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +115,15 @@ export namespace advanceIngestCursor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly lastAdvancedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly recordsProcessed: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sinkConfirmedRecords?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalRecordsProcessed: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace advanceIngestCursor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.
+     * Advances the ingest cursor to the next position after successfully processing mailbox delta records.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceIngestCursor.Params,
@@ -132,29 +148,31 @@ export namespace advanceIngestCursor {
 }
 
 /**
- * Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.
+ * Advances the ingest cursor to the next position after successfully processing mailbox delta records.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currentDeltaLink
- * @param {ActionParam.PrimitiveType<"boolean">} [cursorStale]
+ * @param {ActionParam.PrimitiveType<"string">} cursorPosition
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"timestamp">} lastAdvancedAt
- * @param {ActionParam.PrimitiveType<"integer">} recordsProcessed
- * @param {ActionParam.PrimitiveType<"integer">} [sinkConfirmedRecords]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalRecordsProcessed
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceIngestCursor extends ActionDefinition<advanceIngestCursor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceIngestCursor';
-    description: 'Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.';
+    description: 'Advances the ingest cursor to the next position after successfully processing mailbox delta records.';
     displayName: 'Advance Ingest Cursor';
     modifiedEntities: {
       IngestCursor: {
