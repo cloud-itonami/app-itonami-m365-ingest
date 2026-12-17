@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-ingest-cursor": {
       "apiName": "advance-ingest-cursor",
-      "description": "Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.",
+      "description": "Advances the ingest cursor to the next position after successfully processing mailbox delta records.",
       "displayName": "Advance Ingest Cursor",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,22 +29,13 @@
           "required": true,
           "typeClasses": []
         },
-        "currentDeltaLink": {
+        "cursorPosition": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CurrentDeltaLink",
+          "displayName": "CursorPosition",
           "required": true,
-          "typeClasses": []
-        },
-        "cursorStale": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "CursorStale",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -118,6 +118,15 @@
             }
           }
         },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
         "lastAdvancedAt": {
           "dataType": {
             "type": "timestamp"
@@ -127,22 +136,31 @@
           "required": true,
           "typeClasses": []
         },
-        "recordsProcessed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RecordsProcessed",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "sinkConfirmedRecords": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalRecordsProcessed": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SinkConfirmedRecords",
-          "required": false,
+          "displayName": "TotalRecordsProcessed",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "emit-effect-sequence": {
       "apiName": "emit-effect-sequence",
-      "description": "Produces an ordered sequence of effects from translated Graph delta records, gated through attestation checks.",
+      "description": "Emits a new effect into the ordered sequence after the attestation gate has been satisfied.",
       "displayName": "Emit Effect Sequence",
       "operations": [
         {
@@ -178,13 +196,13 @@
         }
       ],
       "parameters": {
-        "allEffectsGated": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AllEffectsGated",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -196,21 +214,12 @@
           "required": true,
           "typeClasses": []
         },
-        "cursorAdvanced": {
+        "effectOperation": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CursorAdvanced",
-          "required": false,
-          "typeClasses": []
-        },
-        "effectCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EffectCount",
+          "displayName": "EffectOperation",
           "required": true,
           "typeClasses": []
         },
@@ -221,6 +230,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "emittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EmittedAt",
+          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -259,6 +277,15 @@
             }
           }
         },
+        "gatePassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "GatePassed",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,22 +321,31 @@
             }
           }
         },
-        "sequenceProducedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SequenceProducedAt",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "sinkAcknowledgedCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sequenceIndex": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SinkAcknowledgedCount",
-          "required": false,
+          "displayName": "SequenceIndex",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +372,7 @@
     },
     "evaluate-attestation-gate": {
       "apiName": "evaluate-attestation-gate",
-      "description": "Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.",
+      "description": "Evaluates whether all required identity claims satisfy the deny-by-default gate policy.",
       "displayName": "Evaluate Attestation Gate",
       "operations": [
         {
@@ -345,6 +381,24 @@
         }
       ],
       "parameters": {
+        "allAttestationsSatisfied": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AllAttestationsSatisfied",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -370,15 +424,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "evaluationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EvaluationTimestamp",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -408,12 +453,12 @@
             }
           }
         },
-        "gateVerdict": {
+        "gateMode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GateVerdict",
+          "displayName": "GateMode",
           "required": true,
           "typeClasses": []
         },
@@ -452,30 +497,30 @@
             }
           }
         },
-        "missingClaims": {
+        "lastEvaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastEvaluatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MissingClaims",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "requiredClaimsFulfilled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "RequiredClaimsFulfilled",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceActorId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceActorId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +548,7 @@
     },
     "translate-graph-delta": {
       "apiName": "translate-graph-delta",
-      "description": "Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.",
+      "description": "Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.",
       "displayName": "Translate Graph Delta",
       "operations": [
         {
@@ -512,12 +557,21 @@
         }
       ],
       "parameters": {
-        "changeDirection": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ChangeDirection",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "changeType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChangeType",
           "required": true,
           "typeClasses": []
         },
@@ -527,6 +581,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deltaToken": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeltaToken",
           "required": true,
           "typeClasses": []
         },
@@ -610,30 +673,30 @@
             }
           }
         },
-        "graphChangeKey": {
+        "hasPendingEffect": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "HasPendingEffect",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GraphChangeKey",
-          "required": true,
-          "typeClasses": []
-        },
-        "ingestedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IngestedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "rawPayloadSizeBytes": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RawPayloadSizeBytes",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -644,6 +707,15 @@
           "description": "",
           "displayName": "ResourceType",
           "required": true,
+          "typeClasses": []
+        },
+        "translatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "TranslatedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +742,7 @@
     },
     "verify-identity-claim": {
       "apiName": "verify-identity-claim",
-      "description": "Cryptographically verifies a single identity claim from the identity-claims.edn specification.",
+      "description": "Cryptographically verifies an identity claim and updates its verified status.",
       "displayName": "Verify Identity Claim",
       "operations": [
         {
@@ -679,21 +751,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "claimIssuer": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClaimIssuer",
+          "required": true,
+          "typeClasses": []
+        },
+        "claimSubject": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClaimSubject",
+          "required": true,
+          "typeClasses": []
+        },
         "claimType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ClaimType",
-          "required": true,
-          "typeClasses": []
-        },
-        "claimValue": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ClaimValue",
           "required": true,
           "typeClasses": []
         },
@@ -751,15 +841,6 @@
             }
           }
         },
-        "expiresAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExpiresAt",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -795,21 +876,30 @@
             }
           }
         },
-        "isVerified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsVerified",
-          "required": true,
-          "typeClasses": []
-        },
         "issuedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "IssuedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -830,6 +920,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-identity-claim",
@@ -838,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-m365-ingest under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorDescriptor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,19 +1048,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "gateEvaluations",
+          "apiName": "gates",
           "cardinality": "MANY",
-          "displayName": "gateEvaluations",
-          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-requires-gate.AttestationGate",
+          "displayName": "gates",
+          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-has-attestation-gate.AttestationGate",
           "objectTypeApiName": "AttestationGate",
           "status": "ACTIVE"
         },
         {
-          "apiName": "declaredClaims",
-          "cardinality": "MANY",
-          "displayName": "declaredClaims",
-          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-declares-claims.IdentityClaim",
-          "objectTypeApiName": "IdentityClaim",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.m365-ingest-actor-governance-to-repository-anchor.ActorDescriptor",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.m365-ingest-actor-governance-to-canonical-parent.ActorDescriptor",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -977,7 +1078,7 @@
         "aliases": [],
         "apiName": "ActorDescriptor",
         "datasources": [],
-        "description": "The declarative identity and capability manifest for the m365-ingest actor, including its DID, declared pipeline stages, and required attestation claims.",
+        "description": "A declarative manifest describing what an actor names, what it requires, and which pipeline it declares — not an executor.",
         "displayName": "Actor Descriptor",
         "icon": {
           "color": "#2D72D2",
@@ -987,6 +1088,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorDescriptor.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -999,12 +1112,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "declaredPipelineStages": {
+          "declaredPipeline": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeclaredPipelineStages",
-            "rid": "ri.ActorDescriptor.declaredPipelineStages",
+            "displayName": "DeclaredPipeline",
+            "rid": "ri.ActorDescriptor.declaredPipeline",
             "status": {
               "type": "active"
             },
@@ -1017,18 +1130,6 @@
             },
             "displayName": "DidWebIdentifier",
             "rid": "ri.ActorDescriptor.didWebIdentifier",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "didWebResolvable": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DidWebResolvable",
-            "rid": "ri.ActorDescriptor.didWebResolvable",
             "status": {
               "type": "active"
             },
@@ -1083,18 +1184,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastManifestSync": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastManifestSync",
-            "rid": "ri.ActorDescriptor.lastManifestSync",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "manifestUri": {
             "dataType": {
               "type": "string"
@@ -1107,12 +1196,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresAttestation": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RequiresAttestation",
-            "rid": "ri.ActorDescriptor.requiresAttestation",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorDescriptor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorDescriptor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1153,7 +1254,7 @@
     "AttestationGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1162,21 +1263,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "requiringActor",
+          "apiName": "governingDescriptor",
           "cardinality": "ONE",
-          "displayName": "requiringActor",
+          "displayName": "governingDescriptor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-requires-gate.AttestationGate",
+          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-has-attestation-gate.AttestationGate",
           "objectTypeApiName": "ActorDescriptor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "evaluatingGate",
-          "cardinality": "ONE",
-          "displayName": "evaluatingGate",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IdentityClaim.identity-claim-satisfies-gate.AttestationGate",
+          "apiName": "requiredClaims",
+          "cardinality": "MANY",
+          "displayName": "requiredClaims",
+          "linkTypeRid": "ri.AttestationGate.attestation-gate-requires-identity-claim.IdentityClaim",
           "objectTypeApiName": "IdentityClaim",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "gatedSequences",
+          "cardinality": "ONE",
+          "displayName": "gatedSequences",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EffectSequence.effect-sequence-passes-attestation-gate.AttestationGate",
+          "objectTypeApiName": "EffectSequence",
           "status": "ACTIVE"
         }
       ],
@@ -1184,8 +1293,8 @@
         "aliases": [],
         "apiName": "AttestationGate",
         "datasources": [],
-        "description": "The murakumo gate that blocks all effects unless a complete set of attestation claims is present; represents the decision boundary between authorized and denied execution.",
-        "displayName": "Deny-by-Default Gate",
+        "description": "A deny-by-default gate that blocks effect emission unless all required attestations are satisfied.",
+        "displayName": "Attestation Gate",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1194,6 +1303,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "allAttestationsSatisfied": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AllAttestationsSatisfied",
+            "rid": "ri.AttestationGate.allAttestationsSatisfied",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AttestationGate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1230,18 +1363,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "evaluationTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EvaluationTimestamp",
-            "rid": "ri.AttestationGate.evaluationTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1254,12 +1375,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gateVerdict": {
+          "gateMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateVerdict",
-            "rid": "ri.AttestationGate.gateVerdict",
+            "displayName": "GateMode",
+            "rid": "ri.AttestationGate.gateMode",
             "status": {
               "type": "active"
             },
@@ -1278,36 +1399,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "missingClaims": {
+          "lastEvaluatedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "MissingClaims",
-            "rid": "ri.AttestationGate.missingClaims",
+            "displayName": "LastEvaluatedAt",
+            "rid": "ri.AttestationGate.lastEvaluatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiredClaimsFulfilled": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RequiredClaimsFulfilled",
-            "rid": "ri.AttestationGate.requiredClaimsFulfilled",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AttestationGate.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceActorId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceActorId",
-            "rid": "ri.AttestationGate.sourceActorId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AttestationGate.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1348,7 +1469,7 @@
     "EffectSequence": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1357,20 +1478,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedSequence",
+          "apiName": "sourceDeltaRecord",
           "cardinality": "ONE",
-          "displayName": "producedSequence",
+          "displayName": "sourceDeltaRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GraphDeltaRecord.graph-delta-produces-effect.EffectSequence",
+          "linkTypeRid": "ri.GraphDeltaRecord.graph-delta-record-produces-effect-sequence.EffectSequence",
           "objectTypeApiName": "GraphDeltaRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "cursorAdvancements",
+          "apiName": "passingGates",
           "cardinality": "MANY",
-          "displayName": "cursorAdvancements",
-          "linkTypeRid": "ri.EffectSequence.effect-sequence-advances-cursor.IngestCursor",
-          "objectTypeApiName": "IngestCursor",
+          "displayName": "passingGates",
+          "linkTypeRid": "ri.EffectSequence.effect-sequence-passes-attestation-gate.AttestationGate",
+          "objectTypeApiName": "AttestationGate",
           "status": "ACTIVE"
         }
       ],
@@ -1378,7 +1499,7 @@
         "aliases": [],
         "apiName": "EffectSequence",
         "datasources": [],
-        "description": "An ordered list of effects produced by the executor after passing through the gate, representing intended write operations that are NOT executed by this repository.",
+        "description": "An ordered sequence of effects emitted by the executor after passing the attestation gate — no HTTP dispatch occurs within this ontology.",
         "displayName": "Effect Sequence",
         "icon": {
           "color": "#2D72D2",
@@ -1388,12 +1509,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allEffectsGated": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "AllEffectsGated",
-            "rid": "ri.EffectSequence.allEffectsGated",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EffectSequence.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1412,24 +1533,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cursorAdvanced": {
+          "effectOperation": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CursorAdvanced",
-            "rid": "ri.EffectSequence.cursorAdvanced",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EffectCount",
-            "rid": "ri.EffectSequence.effectCount",
+            "displayName": "EffectOperation",
+            "rid": "ri.EffectSequence.effectOperation",
             "status": {
               "type": "active"
             },
@@ -1442,6 +1551,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.EffectSequence.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "emittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EmittedAt",
+            "rid": "ri.EffectSequence.emittedAt",
             "status": {
               "type": "active"
             },
@@ -1472,6 +1593,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "gatePassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "GatePassed",
+            "rid": "ri.EffectSequence.gatePassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1484,24 +1617,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sequenceProducedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SequenceProducedAt",
-            "rid": "ri.EffectSequence.sequenceProducedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EffectSequence.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sinkAcknowledgedCount": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EffectSequence.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sequenceIndex": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SinkAcknowledgedCount",
-            "rid": "ri.EffectSequence.sinkAcknowledgedCount",
+            "displayName": "SequenceIndex",
+            "rid": "ri.EffectSequence.sequenceIndex",
             "status": {
               "type": "active"
             },
@@ -1542,7 +1687,7 @@
     "GraphDeltaRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1551,11 +1696,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceRecords",
+          "apiName": "effectSequences",
           "cardinality": "MANY",
-          "displayName": "sourceRecords",
-          "linkTypeRid": "ri.GraphDeltaRecord.graph-delta-produces-effect.EffectSequence",
+          "displayName": "effectSequences",
+          "linkTypeRid": "ri.GraphDeltaRecord.graph-delta-record-produces-effect-sequence.EffectSequence",
           "objectTypeApiName": "EffectSequence",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "trackingCursor",
+          "cardinality": "ONE",
+          "displayName": "trackingCursor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IngestCursor.ingest-cursor-tracks-graph-delta-record.GraphDeltaRecord",
+          "objectTypeApiName": "IngestCursor",
           "status": "ACTIVE"
         }
       ],
@@ -1563,7 +1717,7 @@
         "aliases": [],
         "apiName": "GraphDeltaRecord",
         "datasources": [],
-        "description": "A canonical record translated from a Microsoft Graph delta response, representing a single change event in the mailbox data source.",
+        "description": "A canonical record translated from a Microsoft Graph delta response into a structured ontology object.",
         "displayName": "Graph Delta Record",
         "icon": {
           "color": "#2D72D2",
@@ -1573,12 +1727,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "changeDirection": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChangeDirection",
-            "rid": "ri.GraphDeltaRecord.changeDirection",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GraphDeltaRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "changeType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChangeType",
+            "rid": "ri.GraphDeltaRecord.changeType",
             "status": {
               "type": "active"
             },
@@ -1591,6 +1757,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.GraphDeltaRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deltaToken": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeltaToken",
+            "rid": "ri.GraphDeltaRecord.deltaToken",
             "status": {
               "type": "active"
             },
@@ -1645,36 +1823,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphChangeKey": {
+          "hasPendingEffect": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "HasPendingEffect",
+            "rid": "ri.GraphDeltaRecord.hasPendingEffect",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GraphChangeKey",
-            "rid": "ri.GraphDeltaRecord.graphChangeKey",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GraphDeltaRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "IngestedAt",
-            "rid": "ri.GraphDeltaRecord.ingestedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "rawPayloadSizeBytes": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RawPayloadSizeBytes",
-            "rid": "ri.GraphDeltaRecord.rawPayloadSizeBytes",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GraphDeltaRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1687,6 +1865,18 @@
             },
             "displayName": "ResourceType",
             "rid": "ri.GraphDeltaRecord.resourceType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "translatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "TranslatedAt",
+            "rid": "ri.GraphDeltaRecord.translatedAt",
             "status": {
               "type": "active"
             },
@@ -1727,7 +1917,7 @@
     "IdentityClaim": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1736,20 +1926,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "satisfiedClaims",
-          "cardinality": "MANY",
-          "displayName": "satisfiedClaims",
-          "linkTypeRid": "ri.IdentityClaim.identity-claim-satisfies-gate.AttestationGate",
-          "objectTypeApiName": "AttestationGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "declaringActor",
+          "apiName": "satisfyingGate",
           "cardinality": "ONE",
-          "displayName": "declaringActor",
+          "displayName": "satisfyingGate",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ActorDescriptor.actor-descriptor-declares-claims.IdentityClaim",
-          "objectTypeApiName": "ActorDescriptor",
+          "linkTypeRid": "ri.AttestationGate.attestation-gate-requires-identity-claim.IdentityClaim",
+          "objectTypeApiName": "AttestationGate",
           "status": "ACTIVE"
         }
       ],
@@ -1757,7 +1939,7 @@
         "aliases": [],
         "apiName": "IdentityClaim",
         "datasources": [],
-        "description": "A single attestation claim from the identity-claims.edn specification, used by the gate to determine whether effects should be permitted.",
+        "description": "A verifiable identity claim record used during attestation gate evaluation.",
         "displayName": "Identity Claim",
         "icon": {
           "color": "#2D72D2",
@@ -1767,24 +1949,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "claimType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClaimType",
-            "rid": "ri.IdentityClaim.claimType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IdentityClaim.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "claimValue": {
+          "claimIssuer": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClaimValue",
-            "rid": "ri.IdentityClaim.claimValue",
+            "displayName": "ClaimIssuer",
+            "rid": "ri.IdentityClaim.claimIssuer",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "claimSubject": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClaimSubject",
+            "rid": "ri.IdentityClaim.claimSubject",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "claimType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClaimType",
+            "rid": "ri.IdentityClaim.claimType",
             "status": {
               "type": "active"
             },
@@ -1839,18 +2045,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expiresAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExpiresAt",
-            "rid": "ri.IdentityClaim.expiresAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1863,24 +2057,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsVerified",
-            "rid": "ri.IdentityClaim.isVerified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "IssuedAt",
             "rid": "ri.IdentityClaim.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IdentityClaim.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IdentityClaim.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1910,6 +2116,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.IdentityClaim.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.IdentityClaim",
@@ -1921,7 +2139,7 @@
     "IngestCursor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1930,12 +2148,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "advancedCursor",
-          "cardinality": "ONE",
-          "displayName": "advancedCursor",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EffectSequence.effect-sequence-advances-cursor.IngestCursor",
-          "objectTypeApiName": "EffectSequence",
+          "apiName": "trackedRecords",
+          "cardinality": "MANY",
+          "displayName": "trackedRecords",
+          "linkTypeRid": "ri.IngestCursor.ingest-cursor-tracks-graph-delta-record.GraphDeltaRecord",
+          "objectTypeApiName": "GraphDeltaRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1943,7 +2160,7 @@
         "aliases": [],
         "apiName": "IngestCursor",
         "datasources": [],
-        "description": "The checkpoint that tracks the position in the Microsoft Graph delta stream; only advances after the sink confirms written record count.",
+        "description": "A cursor tracking the position of Microsoft 365 mailbox ingestion progress.",
         "displayName": "Ingest Cursor",
         "icon": {
           "color": "#2D72D2",
@@ -1953,6 +2170,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IngestCursor.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1965,24 +2194,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentDeltaLink": {
+          "cursorPosition": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CurrentDeltaLink",
-            "rid": "ri.IngestCursor.currentDeltaLink",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cursorStale": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "CursorStale",
-            "rid": "ri.IngestCursor.cursorStale",
+            "displayName": "CursorPosition",
+            "rid": "ri.IngestCursor.cursorPosition",
             "status": {
               "type": "active"
             },
@@ -2037,6 +2254,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.IngestCursor.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastAdvancedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2049,24 +2278,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordsProcessed": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RecordsProcessed",
-            "rid": "ri.IngestCursor.recordsProcessed",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IngestCursor.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sinkConfirmedRecords": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IngestCursor.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalRecordsProcessed": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SinkConfirmedRecords",
-            "rid": "ri.IngestCursor.sinkConfirmedRecords",
+            "displayName": "TotalRecordsProcessed",
+            "rid": "ri.IngestCursor.totalRecordsProcessed",
             "status": {
               "type": "active"
             },
@@ -2103,54 +2344,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "m365IngestActorGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "m365IngestActorGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.m365-ingest-actor-governance-to-repository-anchor.ActorDescriptor",
+          "objectTypeApiName": "ActorDescriptor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "m365IngestActorGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "m365IngestActorGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.m365-ingest-actor-governance-to-canonical-parent.ActorDescriptor",
+          "objectTypeApiName": "ActorDescriptor",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiM365Ingest",
-    "description": "Models the Microsoft 365 mailbox ingestion actor descriptor, its deny-by-default attestation gate, and the executor pipeline that translates Graph delta responses into ordered effect sequences without",
-    "displayName": "M365 Ingest Actor Descriptor & Gate Ontology",
+    "description": "Governed ontology for Microsoft 365 mailbox ingest actor descriptors, attestation gates, identity claims, graph delta records, effect sequences, and ingest cursors — covering declaration, verification",
+    "displayName": "M365 Ingest Actor Governance Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-m365-ingest-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

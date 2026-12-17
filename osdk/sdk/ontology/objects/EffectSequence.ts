@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GraphDeltaRecord } from './GraphDeltaRecord.js';
-import type { IngestCursor } from './IngestCursor.js';
+import type { AttestationGate } from './AttestationGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,33 @@ import type {
 
 export namespace EffectSequence {
   export type PropertyKeys =
-    | 'allEffectsGated'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cursorAdvanced'
-    | 'effectCount'
+    | 'effectOperation'
     | 'egressPermitted'
+    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
+    | 'gatePassed'
     | 'governanceStatus'
-    | 'sequenceProducedAt'
-    | 'sinkAcknowledgedCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sequenceIndex'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cursorAdvancements: IngestCursor.ObjectSet;
-    readonly producedSequence: $SingleLinkAccessor<GraphDeltaRecord>;
+    readonly passingGates: AttestationGate.ObjectSet;
+    readonly sourceDeltaRecord: $SingleLinkAccessor<GraphDeltaRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllEffectsGated'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allEffectsGated: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,21 +54,21 @@ export namespace EffectSequence {
     /**
      *   property status: active
      *
-     *   display name: 'CursorAdvanced'
+     *   display name: 'EffectOperation'
      */
-    readonly cursorAdvanced: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectCount'
-     */
-    readonly effectCount: $PropType['integer'] | undefined;
+    readonly effectOperation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +84,33 @@ export namespace EffectSequence {
     /**
      *   property status: active
      *
+     *   display name: 'GatePassed'
+     */
+    readonly gatePassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SequenceProducedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sequenceProducedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SinkAcknowledgedCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sinkAcknowledgedCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SequenceIndex'
+     */
+    readonly sequenceIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface EffectSequence extends $ObjectTypeDefinition {
     strictProps: EffectSequence.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EffectSequence';
-    description: 'An ordered list of effects produced by the executor after passing through the gate, representing intended write operations that are NOT executed by this repository.';
+    description: 'An ordered sequence of effects emitted by the executor after passing the attestation gate — no HTTP dispatch occurs within this ontology.';
     displayName: 'Effect Sequence';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface EffectSequence extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cursorAdvancements: $ObjectMetadata.Link<IngestCursor, true>;
-      producedSequence: $ObjectMetadata.Link<GraphDeltaRecord, false>;
+      passingGates: $ObjectMetadata.Link<AttestationGate, true>;
+      sourceDeltaRecord: $ObjectMetadata.Link<GraphDeltaRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,9 @@ export interface EffectSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllEffectsGated'
+       *   display name: 'CanonicalTargetId'
        */
-      allEffectsGated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,21 +190,21 @@ export interface EffectSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CursorAdvanced'
+       *   display name: 'EffectOperation'
        */
-      cursorAdvanced: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectCount'
-       */
-      effectCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      effectOperation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +220,33 @@ export interface EffectSequence extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GatePassed'
+       */
+      gatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SequenceProducedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      sequenceProducedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SinkAcknowledgedCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      sinkAcknowledgedCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SequenceIndex'
+       */
+      sequenceIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

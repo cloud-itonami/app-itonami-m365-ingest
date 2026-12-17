@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AttestationGate } from './AttestationGate.js';
-import type { IdentityClaim } from './IdentityClaim.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +19,33 @@ import type {
 
 export namespace ActorDescriptor {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredPipelineStages'
+    | 'declaredPipeline'
     | 'didWebIdentifier'
-    | 'didWebResolvable'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastManifestSync'
     | 'manifestUri'
-    | 'requiresAttestation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly declaredClaims: IdentityClaim.ObjectSet;
-    readonly gateEvaluations: AttestationGate.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly gates: AttestationGate.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,21 +55,15 @@ export namespace ActorDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredPipelineStages'
+     *   display name: 'DeclaredPipeline'
      */
-    readonly declaredPipelineStages: $PropType['string'] | undefined;
+    readonly declaredPipeline: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'DidWebIdentifier'
      */
     readonly didWebIdentifier: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DidWebResolvable'
-     */
-    readonly didWebResolvable: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +91,21 @@ export namespace ActorDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'LastManifestSync'
-     */
-    readonly lastManifestSync: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ManifestUri'
      */
     readonly manifestUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresAttestation'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiresAttestation: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +148,7 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
     strictProps: ActorDescriptor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorDescriptor';
-    description: 'The declarative identity and capability manifest for the m365-ingest actor, including its DID, declared pipeline stages, and required attestation claims.';
+    description: 'A declarative manifest describing what an actor names, what it requires, and which pipeline it declares — not an executor.';
     displayName: 'Actor Descriptor';
     icon: {
       type: 'blueprint';
@@ -155,19 +157,26 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaredClaims: $ObjectMetadata.Link<IdentityClaim, true>;
-      gateEvaluations: $ObjectMetadata.Link<AttestationGate, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      gates: $ObjectMetadata.Link<AttestationGate, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +186,15 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredPipelineStages'
+       *   display name: 'DeclaredPipeline'
        */
-      declaredPipelineStages: $PropertyDef<'string', 'nullable', 'single'>;
+      declaredPipeline: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'DidWebIdentifier'
        */
       didWebIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DidWebResolvable'
-       */
-      didWebResolvable: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +222,21 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastManifestSync'
-       */
-      lastManifestSync: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ManifestUri'
        */
       manifestUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresAttestation'
+       *   display name: 'OntologyVerificationState'
        */
-      requiresAttestation: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

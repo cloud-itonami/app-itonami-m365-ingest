@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EffectSequence } from './EffectSequence.js';
+import type { GraphDeltaRecord } from './GraphDeltaRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,32 @@ import type {
 
 export namespace IngestCursor {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentDeltaLink'
-    | 'cursorStale'
+    | 'cursorPosition'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isActive'
     | 'lastAdvancedAt'
-    | 'recordsProcessed'
-    | 'sinkConfirmedRecords'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'totalRecordsProcessed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly advancedCursor: $SingleLinkAccessor<EffectSequence>;
+    readonly trackedRecords: GraphDeltaRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +52,9 @@ export namespace IngestCursor {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentDeltaLink'
+     *   display name: 'CursorPosition'
      */
-    readonly currentDeltaLink: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CursorStale'
-     */
-    readonly cursorStale: $PropType['boolean'] | undefined;
+    readonly cursorPosition: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +82,33 @@ export namespace IngestCursor {
     /**
      *   property status: active
      *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastAdvancedAt'
      */
     readonly lastAdvancedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordsProcessed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordsProcessed: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SinkConfirmedRecords'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sinkConfirmedRecords: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalRecordsProcessed'
+     */
+    readonly totalRecordsProcessed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface IngestCursor extends $ObjectTypeDefinition {
     strictProps: IngestCursor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IngestCursor';
-    description: 'The checkpoint that tracks the position in the Microsoft Graph delta stream; only advances after the sink confirms written record count.';
+    description: 'A cursor tracking the position of Microsoft 365 mailbox ingestion progress.';
     displayName: 'Ingest Cursor';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface IngestCursor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      advancedCursor: $ObjectMetadata.Link<EffectSequence, false>;
+      trackedRecords: $ObjectMetadata.Link<GraphDeltaRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +187,9 @@ export interface IngestCursor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentDeltaLink'
+       *   display name: 'CursorPosition'
        */
-      currentDeltaLink: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CursorStale'
-       */
-      cursorStale: $PropertyDef<'boolean', 'nullable', 'single'>;
+      cursorPosition: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +217,33 @@ export interface IngestCursor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastAdvancedAt'
        */
       lastAdvancedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordsProcessed'
+       *   display name: 'OntologyVerificationState'
        */
-      recordsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SinkConfirmedRecords'
+       *   display name: 'RepositoryAnchorId'
        */
-      sinkConfirmedRecords: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalRecordsProcessed'
+       */
+      totalRecordsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

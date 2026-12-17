@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-m365-ingest
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.m365ingestactorgovernance.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-m365-ingest")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 7179)
+    (:md/sha256 "aee891f89763350f6d49ffc27ce652db06f654ec3d9a72787b5d1ddd23622c7b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 857)
+    (:md/sha256 "714b109694e605933ee03dcc34df06ae03370242796e566015210d31044a86ff"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 9706)
+    (:md/sha256 "ae1a93d8fe493074f4bf051fa57e93b8b245e5e60098789269a2b89b56ed40f6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0001-descriptor-and-gate-not-an-executor.md")
+    (:md/role :adr)
+    (:md/bytes 6577)
+    (:md/sha256 "d0f7fa752a556c1e82409ad534a5ca3ac6f58c77bc0f9584b49739567769a5fb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 7642)
+    (:md/sha256 "67a3bb550dc9cbc4e19f5c07401eb5a93fb4ad20b73a9ba70dd791716afcf8cd"))
+
+)

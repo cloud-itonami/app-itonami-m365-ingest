@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-m365-ingest under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,22 @@ export const objActorDescriptor = defineObject({
   apiName: "ActorDescriptor",
   displayName: "Actor Descriptor",
   pluralDisplayName: "Actor Descriptors",
-  description: "The declarative identity and capability manifest for the m365-ingest actor, including its DID, declared pipeline stages, and required attestation claims.",
+  description: "A declarative manifest describing what an actor names, what it requires, and which pipeline it declares — not an executor.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     didWebIdentifier: str(),
-    didWebResolvable: str(),
     manifestUri: str(),
-    declaredPipelineStages: str(),
-    requiresAttestation: bool(),
-    lastManifestSync: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    declaredPipeline: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,95 +151,24 @@ export const objActorDescriptor = defineObject({
 
 export const objAttestationGate = defineObject({
   apiName: "AttestationGate",
-  displayName: "Deny-by-Default Gate",
-  pluralDisplayName: "Deny-by-Default Gates",
-  description: "The murakumo gate that blocks all effects unless a complete set of attestation claims is present; represents the decision boundary between authorized and denied execution.",
+  displayName: "Attestation Gate",
+  pluralDisplayName: "Attestation Gates",
+  description: "A deny-by-default gate that blocks effect emission unless all required attestations are satisfied.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    gateVerdict: str(),
-    requiredClaimsFulfilled: bool(),
-    missingClaims: str(),
-    evaluationTimestamp: ts(),
-    sourceActorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGraphDeltaRecord = defineObject({
-  apiName: "GraphDeltaRecord",
-  displayName: "Graph Delta Record",
-  pluralDisplayName: "Graph Delta Records",
-  description: "A canonical record translated from a Microsoft Graph delta response, representing a single change event in the mailbox data source.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    graphChangeKey: str(),
-    resourceType: str(),
-    changeDirection: str(),
-    ingestedAt: ts(),
-    rawPayloadSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEffectSequence = defineObject({
-  apiName: "EffectSequence",
-  displayName: "Effect Sequence",
-  pluralDisplayName: "Effect Sequences",
-  description: "An ordered list of effects produced by the executor after passing through the gate, representing intended write operations that are NOT executed by this repository.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    effectCount: int(),
-    allEffectsGated: bool(),
-    sequenceProducedAt: ts(),
-    sinkAcknowledgedCount: int(),
-    cursorAdvanced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIngestCursor = defineObject({
-  apiName: "IngestCursor",
-  displayName: "Ingest Cursor",
-  pluralDisplayName: "Ingest Cursors",
-  description: "The checkpoint that tracks the position in the Microsoft Graph delta stream; only advances after the sink confirms written record count.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    currentDeltaLink: str(),
-    lastAdvancedAt: ts(),
-    recordsProcessed: int(),
-    sinkConfirmedRecords: int(),
-    cursorStale: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gateMode: str(),
+    allAttestationsSatisfied: bool(),
+    lastEvaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,171 +178,280 @@ export const objIdentityClaim = defineObject({
   apiName: "IdentityClaim",
   displayName: "Identity Claim",
   pluralDisplayName: "Identity Claims",
-  description: "A single attestation claim from the identity-claims.edn specification, used by the gate to determine whether effects should be permitted.",
+  description: "A verifiable identity claim record used during attestation gate evaluation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    claimSubject: str(),
+    claimIssuer: str(),
     claimType: str(),
-    claimValue: str(),
-    isVerified: bool(),
+    verified: bool(),
     issuedAt: ts(),
-    expiresAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkActorDescriptorRequiresGate = defineLink({
-  apiName: "actorDescriptorRequiresGate",
+export const objGraphDeltaRecord = defineObject({
+  apiName: "GraphDeltaRecord",
+  displayName: "Graph Delta Record",
+  pluralDisplayName: "Graph Delta Records",
+  description: "A canonical record translated from a Microsoft Graph delta response into a structured ontology object.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    deltaToken: str(),
+    resourceType: str(),
+    changeType: str(),
+    translatedAt: ts(),
+    hasPendingEffect: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objEffectSequence = defineObject({
+  apiName: "EffectSequence",
+  displayName: "Effect Sequence",
+  pluralDisplayName: "Effect Sequences",
+  description: "An ordered sequence of effects emitted by the executor after passing the attestation gate — no HTTP dispatch occurs within this ontology.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sequenceIndex: int(),
+    effectOperation: str(),
+    gatePassed: bool(),
+    emittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIngestCursor = defineObject({
+  apiName: "IngestCursor",
+  displayName: "Ingest Cursor",
+  pluralDisplayName: "Ingest Cursors",
+  description: "A cursor tracking the position of Microsoft 365 mailbox ingestion progress.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cursorPosition: str(),
+    lastAdvancedAt: ts(),
+    totalRecordsProcessed: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorDescriptorHasAttestationGate = defineLink({
+  apiName: "actorDescriptorHasAttestationGate",
   one: {
     object: objActorDescriptor,
     metadata: {
-      apiName: "gateEvaluations",
-      displayName: "gateEvaluations",
-      pluralDisplayName: "gateEvaluations",
+      apiName: "gates",
+      displayName: "gates",
+      pluralDisplayName: "gates",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAttestationGate,
     metadata: {
-      apiName: "requiringActor",
-      displayName: "requiringActor",
-      pluralDisplayName: "requiringActor",
+      apiName: "governingDescriptor",
+      displayName: "governingDescriptor",
+      pluralDisplayName: "governingDescriptor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGraphDeltaProducesEffect = defineLink({
-  apiName: "graphDeltaProducesEffect",
+export const linkAttestationGateRequiresIdentityClaim = defineLink({
+  apiName: "attestationGateRequiresIdentityClaim",
+  one: {
+    object: objAttestationGate,
+    metadata: {
+      apiName: "requiredClaims",
+      displayName: "requiredClaims",
+      pluralDisplayName: "requiredClaims",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIdentityClaim,
+    metadata: {
+      apiName: "satisfyingGate",
+      displayName: "satisfyingGate",
+      pluralDisplayName: "satisfyingGate",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGraphDeltaRecordProducesEffectSequence = defineLink({
+  apiName: "graphDeltaRecordProducesEffectSequence",
   one: {
     object: objGraphDeltaRecord,
     metadata: {
-      apiName: "sourceRecords",
-      displayName: "sourceRecords",
-      pluralDisplayName: "sourceRecords",
+      apiName: "effectSequences",
+      displayName: "effectSequences",
+      pluralDisplayName: "effectSequences",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objEffectSequence,
     metadata: {
-      apiName: "producedSequence",
-      displayName: "producedSequence",
-      pluralDisplayName: "producedSequence",
+      apiName: "sourceDeltaRecord",
+      displayName: "sourceDeltaRecord",
+      pluralDisplayName: "sourceDeltaRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEffectSequenceAdvancesCursor = defineLink({
-  apiName: "effectSequenceAdvancesCursor",
+export const linkEffectSequencePassesAttestationGate = defineLink({
+  apiName: "effectSequencePassesAttestationGate",
   one: {
     object: objEffectSequence,
     metadata: {
-      apiName: "cursorAdvancements",
-      displayName: "cursorAdvancements",
-      pluralDisplayName: "cursorAdvancements",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIngestCursor,
-    metadata: {
-      apiName: "advancedCursor",
-      displayName: "advancedCursor",
-      pluralDisplayName: "advancedCursor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkIdentityClaimSatisfiesGate = defineLink({
-  apiName: "identityClaimSatisfiesGate",
-  one: {
-    object: objIdentityClaim,
-    metadata: {
-      apiName: "satisfiedClaims",
-      displayName: "satisfiedClaims",
-      pluralDisplayName: "satisfiedClaims",
+      apiName: "passingGates",
+      displayName: "passingGates",
+      pluralDisplayName: "passingGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAttestationGate,
     metadata: {
-      apiName: "evaluatingGate",
-      displayName: "evaluatingGate",
-      pluralDisplayName: "evaluatingGate",
+      apiName: "gatedSequences",
+      displayName: "gatedSequences",
+      pluralDisplayName: "gatedSequences",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorDescriptorDeclaresClaims = defineLink({
-  apiName: "actorDescriptorDeclaresClaims",
+export const linkIngestCursorTracksGraphDeltaRecord = defineLink({
+  apiName: "ingestCursorTracksGraphDeltaRecord",
   one: {
-    object: objActorDescriptor,
+    object: objIngestCursor,
     metadata: {
-      apiName: "declaredClaims",
-      displayName: "declaredClaims",
-      pluralDisplayName: "declaredClaims",
+      apiName: "trackedRecords",
+      displayName: "trackedRecords",
+      pluralDisplayName: "trackedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIdentityClaim,
+    object: objGraphDeltaRecord,
     metadata: {
-      apiName: "declaringActor",
-      displayName: "declaringActor",
-      pluralDisplayName: "declaringActor",
+      apiName: "trackingCursor",
+      displayName: "trackingCursor",
+      pluralDisplayName: "trackingCursor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionEvaluateAttestationGate = defineCreateObjectAction({
-  objectType: objAttestationGate,
-  apiName: "evaluate-attestation-gate",
-  displayName: "Evaluate Attestation Gate",
-  description: "Runs the murakumo gate logic against a set of identity claims to produce an allow or deny verdict for the actor descriptor.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    gateVerdict: reqStr(),
-    requiredClaimsFulfilled: reqBool(),
-    missingClaims: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "m365IngestActorGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "m365IngestActorGovernanceGovernedRecords",
+      displayName: "m365IngestActorGovernanceGovernedRecords",
+      pluralDisplayName: "m365IngestActorGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objActorDescriptor,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionTranslateGraphDelta = defineCreateObjectAction({
-  objectType: objGraphDeltaRecord,
-  apiName: "translate-graph-delta",
-  displayName: "Translate Graph Delta",
-  description: "Converts a raw Microsoft Graph delta response into a canonical GraphDeltaRecord for downstream processing.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "m365IngestActorGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "m365IngestActorGovernanceDomainItems",
+      displayName: "m365IngestActorGovernanceDomainItems",
+      pluralDisplayName: "m365IngestActorGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorDescriptor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionAdvanceIngestCursor = defineCreateObjectAction({
+  objectType: objIngestCursor,
+  apiName: "advance-ingest-cursor",
+  displayName: "Advance Ingest Cursor",
+  description: "Advances the ingest cursor to the next position after successfully processing mailbox delta records.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    graphChangeKey: reqStr(),
-    resourceType: reqStr(),
-    changeDirection: reqStr(),
+    cursorPosition: reqStr(),
+    lastAdvancedAt: reqTs(),
+    totalRecordsProcessed: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +464,13 @@ export const actionEmitEffectSequence = defineCreateObjectAction({
   objectType: objEffectSequence,
   apiName: "emit-effect-sequence",
   displayName: "Emit Effect Sequence",
-  description: "Produces an ordered sequence of effects from translated Graph delta records, gated through attestation checks.",
+  description: "Emits a new effect into the ordered sequence after the attestation gate has been satisfied.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    effectCount: reqInt(),
-    allEffectsGated: reqBool(),
-    sequenceProducedAt: reqTs(),
+    sequenceIndex: reqInt(),
+    effectOperation: reqStr(),
+    gatePassed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,17 +479,36 @@ export const actionEmitEffectSequence = defineCreateObjectAction({
   },
 });
 
-export const actionAdvanceIngestCursor = defineCreateObjectAction({
-  objectType: objIngestCursor,
-  apiName: "advance-ingest-cursor",
-  displayName: "Advance Ingest Cursor",
-  description: "Moves the delta stream cursor forward, but only after the sink has confirmed the number of written records.",
+export const actionEvaluateAttestationGate = defineCreateObjectAction({
+  objectType: objAttestationGate,
+  apiName: "evaluate-attestation-gate",
+  displayName: "Evaluate Attestation Gate",
+  description: "Evaluates whether all required identity claims satisfy the deny-by-default gate policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    currentDeltaLink: reqStr(),
-    lastAdvancedAt: reqTs(),
-    recordsProcessed: reqInt(),
+    gateMode: reqStr(),
+    allAttestationsSatisfied: reqBool(),
+    lastEvaluatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTranslateGraphDelta = defineCreateObjectAction({
+  objectType: objGraphDeltaRecord,
+  apiName: "translate-graph-delta",
+  displayName: "Translate Graph Delta",
+  description: "Translates a raw Microsoft Graph delta response into a canonical GraphDeltaRecord.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    deltaToken: reqStr(),
+    resourceType: reqStr(),
+    changeType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +521,13 @@ export const actionVerifyIdentityClaim = defineCreateObjectAction({
   objectType: objIdentityClaim,
   apiName: "verify-identity-claim",
   displayName: "Verify Identity Claim",
-  description: "Cryptographically verifies a single identity claim from the identity-claims.edn specification.",
+  description: "Cryptographically verifies an identity claim and updates its verified status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    claimSubject: reqStr(),
+    claimIssuer: reqStr(),
     claimType: reqStr(),
-    claimValue: reqStr(),
-    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorDescriptor } from './ActorDescriptor.js';
 import type { IdentityClaim } from './IdentityClaim.js';
+import type { EffectSequence } from './EffectSequence.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,39 @@ import type {
 
 export namespace AttestationGate {
   export type PropertyKeys =
+    | 'allAttestationsSatisfied'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'evaluationTimestamp'
     | 'executionMode'
-    | 'gateVerdict'
+    | 'gateMode'
     | 'governanceStatus'
-    | 'missingClaims'
-    | 'requiredClaimsFulfilled'
-    | 'sourceActorId'
+    | 'lastEvaluatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingGate: $SingleLinkAccessor<IdentityClaim>;
-    readonly requiringActor: $SingleLinkAccessor<ActorDescriptor>;
+    readonly gatedSequences: $SingleLinkAccessor<EffectSequence>;
+    readonly governingDescriptor: $SingleLinkAccessor<ActorDescriptor>;
+    readonly requiredClaims: IdentityClaim.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllAttestationsSatisfied'
+     */
+    readonly allAttestationsSatisfied: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,21 +73,15 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluationTimestamp'
-     */
-    readonly evaluationTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GateVerdict'
+     *   display name: 'GateMode'
      */
-    readonly gateVerdict: $PropType['string'] | undefined;
+    readonly gateMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +91,21 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'MissingClaims'
+     *   display name: 'LastEvaluatedAt'
      */
-    readonly missingClaims: $PropType['string'] | undefined;
+    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiredClaimsFulfilled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiredClaimsFulfilled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceActorId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceActorId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +148,8 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     strictProps: AttestationGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AttestationGate';
-    description: 'The murakumo gate that blocks all effects unless a complete set of attestation claims is present; represents the decision boundary between authorized and denied execution.';
-    displayName: 'Deny-by-Default Gate';
+    description: 'A deny-by-default gate that blocks effect emission unless all required attestations are satisfied.';
+    displayName: 'Attestation Gate';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +157,32 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingGate: $ObjectMetadata.Link<IdentityClaim, false>;
-      requiringActor: $ObjectMetadata.Link<ActorDescriptor, false>;
+      gatedSequences: $ObjectMetadata.Link<EffectSequence, false>;
+      governingDescriptor: $ObjectMetadata.Link<ActorDescriptor, false>;
+      requiredClaims: $ObjectMetadata.Link<IdentityClaim, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllAttestationsSatisfied'
+       */
+      allAttestationsSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,21 +204,15 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluationTimestamp'
-       */
-      evaluationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateVerdict'
+       *   display name: 'GateMode'
        */
-      gateVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      gateMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +222,21 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MissingClaims'
+       *   display name: 'LastEvaluatedAt'
        */
-      missingClaims: $PropertyDef<'string', 'nullable', 'single'>;
+      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiredClaimsFulfilled'
+       *   display name: 'OntologyVerificationState'
        */
-      requiredClaimsFulfilled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceActorId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
